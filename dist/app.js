@@ -315,7 +315,7 @@ const dialogs = {
     <li>Kliknij nazwę warstwy, aby wyświetlić ją osobno. Przyciski z ikoną oka pozwalają oglądać kilka warstw naraz.</li>
     <li>Włącz „Etykiety struktur”, aby zobaczyć nazwy ze strzałkami. Kliknij etykietę lub samą strukturę, aby przeczytać opis.</li>
     <li>Wybierz staw i stronę ciała, a następnie zmień kąt. Narzędzie z ikoną dłoni pokazuje znaczniki stawów, które można przeciągać.</li>
-    <li>W dziale „Złamania kości” wybierz kość, rodzaj złamania i warstwy. W dziale „Choroby kości” porównaj zdrową kość z przekrojem dla wybranego etapu.</li>
+    <li>W dziale „Złamania kości” wybierz kość i rodzaj złamania. Użyj ikon oka i suwaków krycia, by porównać warstwy tkanek. W dziale „Choroby kości” porównaj zdrową kość z przekrojem dla wybranego etapu.</li>
   </ul>`],
   sources: ['O modelu', `<p>Atlas zawiera 250 struktur opartych na Z-Anatomy i BodyParts3D. Geometrię do wyświetlania w przeglądarce przygotował zespół Astronaut Health Intelligence Platform. Anatomical dodaje polskie opisy, materiały i animacje stawów.</p>
     <p>Osie ruchu stawów wyznaczono na podstawie geometrii kości. Odkształcenia tkanek miękkich są przybliżone i służą do nauki anatomii.</p>
@@ -339,7 +339,7 @@ $('#bone-sources').addEventListener('click', () => openDialog('boneSources'));
 $('#close-dialog').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 $('#download').addEventListener('click', () => {
-  window.location.href = 'https://raw.githubusercontent.com/asmdawk/aaaa/anatomical-download/Anatomical.zip?v=neck-motion';
+  window.location.href = 'https://raw.githubusercontent.com/asmdawk/aaaa/anatomical-download/Anatomical.zip?v=fracture-opacity';
 });
 $('#reset-layers').addEventListener('click', () => {
   visible.clear();

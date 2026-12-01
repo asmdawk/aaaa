@@ -526,6 +526,7 @@ export class AnatomyViewer {
     let distance = event.pointerType === 'touch' ? 29 : 19;
     for (const { joint, side } of this.handles) {
       this.markerPosition.copy(this.rig.getJointPosition(joint, side)).project(this.camera);
+      if (this.markerPosition.z < -1 || this.markerPosition.z > 1) continue;
       const x = left + (this.markerPosition.x + 1) * width / 2;
       const y = top + (1 - this.markerPosition.y) * height / 2;
       const delta = Math.hypot(event.clientX - x, event.clientY - y);
@@ -538,7 +539,7 @@ export class AnatomyViewer {
     const part = this.pick(event);
     if (!part) return null;
     const { id, side, tissue } = part;
-    const cranial = /skull|mandible|teeth|nasal-cartilage|head|occipital|temporalis|scalene|sternocleidomastoid/;
+    const cranial = /skull|mandible|teeth|nasal-cartilage|facial-muscle|extraocular|masseter|pterygoid|head|occipital|temporalis|scalene|sternocleidomastoid/;
     if (tissue === 'brain' || tissue === 'eye' || cranial.test(id)) {
       return { joint: 'neck', side: side ?? this.activeSide };
     }

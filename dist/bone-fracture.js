@@ -214,18 +214,28 @@ export function fractureBone(geometry, level = 0) {
   }));
 }
 
-export function makeSkin(geometry, type, level, width, depth) {
+export function makeSkin(geometry, type, level, width, depth, muscleCovers) {
   const positions = [];
   const indices = [];
   const openingEdges = [];
   const subdivisions = 76;
   const ringPoints = 44;
-  const length = 0.87;
+  const length = 0.90;
   const gapHeight = 0.195;
-  // Average nearby shaft radii so the contextual skin follows the limb smoothly.
+  // Include neighboring atlas muscle volumes in the contextual skin sleeve.
+  // The sleeve is open at its ends so the region can be studied in isolation.
   const profiles = Array.from({ length: subdivisions + 1 }, (_, index) => shaftProfile(
     geometry, -length + 2 * length * index / subdivisions, 0.118,
   ));
+  const muscleRows = Array.from({ length: subdivisions + 1 }, () => []);
+  for (const { restPosition } of muscleCovers) {
+    for (let vertex = 0; vertex < restPosition.length; vertex += 3) {
+      const y = restPosition[vertex + 1];
+      if (Math.abs(y) > length) continue;
+      const row = Math.round((y + length) / (2 * length) * subdivisions);
+      muscleRows[row].push(restPosition[vertex], restPosition[vertex + 2]);
+    }
+  }
   for (let row = 0; row <= subdivisions; row++) {
     const y = -length + 2 * length * row / subdivisions;
     const offset = (y - level) / gapHeight;
@@ -234,12 +244,38 @@ export function makeSkin(geometry, type, level, width, depth) {
       : 0;
     const slice = profiles.slice(Math.max(0, row - 4), row + 5);
     const average = (key) => slice.reduce((sum, value) => sum + value[key], 0) / slice.length;
-    const rx = average('rx') + width * (0.8 + 0.2 * (y + 1) / 2);
-    const rz = average('rz') + depth * (0.72 + 0.28 * (y + 1) / 2);
-    const xCenter = average('x');
-    const zCenter = average('z');
+    const baseWidth = average('rx') + width * (0.8 + 0.2 * (y + 1) / 2);
+    const baseDepth = average('rz') + depth * (0.72 + 0.28 * (y + 1) / 2);
+    const boneX = average('x');
+    const boneZ = average('z');
+    let minX = boneX - baseWidth, maxX = boneX + baseWidth;
+    let minZ = boneZ - baseDepth, maxZ = boneZ + baseDepth;
+    const neighboringMuscles = muscleRows.slice(Math.max(0, row - 4), row + 5);
+    for (const points of neighboringMuscles) {
+      for (let i = 0; i < points.length; i += 2) {
+        minX = Math.min(minX, points[i] - 0.023);
+        maxX = Math.max(maxX, points[i] + 0.023);
+        minZ = Math.min(minZ, points[i + 1] - 0.023);
+        maxZ = Math.max(maxZ, points[i + 1] + 0.023);
+      }
+    }
+    const xCenter = (minX + maxX) / 2;
+    const zCenter = (minZ + maxZ) / 2;
+    const halfWidth = (maxX - minX) / 2;
+    const halfDepth = (maxZ - minZ) / 2;
+    let stretch = 1;
+    for (const points of neighboringMuscles) {
+      for (let i = 0; i < points.length; i += 2) {
+        const x = (points[i] - xCenter) / halfWidth;
+        const z = (points[i + 1] - zCenter) / halfDepth;
+        stretch = Math.max(stretch, Math.sqrt(x * x + z * z) * 1.035);
+      }
+    }
+    const rx = halfWidth * stretch;
+    const rz = halfDepth * stretch;
+    const openingAngle = type === 'open' ? Math.asin(THREE.MathUtils.clamp((boneX - xCenter) / rx, -0.75, 0.75)) : 0;
     for (let column = 0; column <= ringPoints; column++) {
-      const theta = gap + (TAU - 2 * gap) * column / ringPoints;
+      const theta = openingAngle + gap + (TAU - 2 * gap) * column / ringPoints;
       const x = xCenter + rx * Math.sin(theta);
       const z = zCenter + rz * Math.cos(theta);
       positions.push(x, y, z);

@@ -1,5 +1,6 @@
 import {
-  boneLabels, diseaseStageLabels, diseaseStageNote, diseases, fractureLayers, fractures, fractureTypes,
+  boneLabels, diseaseStageLabels, diseaseStageNote, diseases, fractureLayers,
+  fractureLayerOpacity, fractures, fractureTypes,
 } from './bone-content.js';
 
 const frontViews = {
@@ -10,7 +11,7 @@ const frontViews = {
 const layerColors = {
   bone: '#e4ceb2', skin: '#d4a995', muscles: '#c78589', marrow: '#e6b37b',
 };
-const initialLayers = ['bone', 'skin', 'muscles', 'marrow'];
+const initialLayers = Object.keys(fractureLayers);
 const defaultBone = 'femur-right';
 
 export function createBoneWorkbench({ icon, fullscreen }) {
@@ -27,6 +28,8 @@ export function createBoneWorkbench({ icon, fullscreen }) {
   const overlay = find('#bone-status');
   const boneForMode = { fracture: defaultBone, disease: defaultBone };
   const shownLayers = new Set(initialLayers);
+  const layerOpacity = { ...fractureLayerOpacity };
+  const layerControls = new Map();
 
   let activeMode = null;
   let visibleMode = null;
@@ -69,25 +72,51 @@ export function createBoneWorkbench({ icon, fullscreen }) {
   }
   addOptions(diseaseSelect, Object.fromEntries(Object.entries(diseases).map(([id, item]) => [id, item.title])));
 
+  function renderLayerOpacity(layer) {
+    const { slider, output } = layerControls.get(layer);
+    const percent = Math.round(layerOpacity[layer] * 100);
+    slider.value = percent;
+    slider.style.setProperty('--range-progress', percent + '%');
+    slider.setAttribute('aria-valuetext', percent + '%');
+    output.value = percent + '%';
+  }
+
   function renderLayers() {
-    for (const button of findAll('[data-bone-layer]')) {
-      const layer = button.dataset.boneLayer;
+    for (const [layer, { row, button }] of layerControls) {
       const visible = shownLayers.has(layer);
+      row.classList.toggle('is-hidden-layer', !visible);
       button.setAttribute('aria-pressed', String(visible));
       button.title = (visible ? 'Ukryj warstwę „' : 'Pokaż warstwę „') + fractureLayers[layer] + '”';
       button.setAttribute('aria-label', button.title);
       button.lastElementChild.innerHTML = icon(visible ? 'eye' : 'eyeOff');
+      renderLayerOpacity(layer);
     }
   }
 
   for (const [id, name] of Object.entries(fractureLayers)) {
+    const row = appendText(layerList, 'div', '', 'bone-layer-row');
+    row.style.setProperty('--layer-tint', layerColors[id]);
+    const heading = appendText(row, 'div', '', 'bone-layer-heading');
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.boneLayer = id;
-    button.style.setProperty('--layer-tint', layerColors[id]);
     appendText(button, 'i', '').setAttribute('aria-hidden', 'true');
     appendText(button, 'span', name);
     appendText(button, 'span', '').setAttribute('data-icon', 'eye');
+    heading.append(button);
+    const slider = document.createElement('input');
+    slider.id = 'fracture-opacity-' + id;
+    slider.type = 'range';
+    slider.min = '0';
+    slider.max = '100';
+    slider.step = '1';
+    slider.setAttribute('aria-label', 'Krycie warstwy „' + name + '”');
+    const output = appendText(heading, 'output', '', 'bone-opacity-value');
+    output.setAttribute('for', slider.id);
+    output.setAttribute('aria-hidden', 'true');
+    row.append(slider);
+    layerControls.set(id, { row, button, slider, output });
+
     button.addEventListener('click', () => {
       if (shownLayers.has(id)) shownLayers.delete(id);
       else shownLayers.add(id);
@@ -95,7 +124,13 @@ export function createBoneWorkbench({ icon, fullscreen }) {
       renderLayers();
       renderDetails();
     });
-    layerList.append(button);
+    slider.addEventListener('input', () => {
+      const skinWasHidden = id === 'skin' && layerOpacity.skin === 0;
+      layerOpacity[id] = Number(slider.value) / 100;
+      run((instance) => instance.setLayerOpacity(id, layerOpacity[id]));
+      renderLayerOpacity(id);
+      if (id === 'skin' && skinWasHidden !== (layerOpacity.skin === 0)) renderDetails();
+    });
   }
 
   for (const [id, label] of Object.entries(diseaseStageLabels)) {
@@ -128,6 +163,8 @@ export function createBoneWorkbench({ icon, fullscreen }) {
       appendText(details, 'p', selection.detail);
       if (!shownLayers.has('skin')) {
         appendText(details, 'p', 'Warstwa skóry jest ukryta. Włącz ją, by zobaczyć różnicę w powierzchni tkanek.', 'bone-note');
+      } else if (layerOpacity.skin === 0) {
+        appendText(details, 'p', 'Zwiększ krycie skóry, by zobaczyć różnicę w powierzchni tkanek.', 'bone-note');
       }
     }
     const source = appendText(details, 'a', 'Źródło medyczne (EN)', 'bone-source');
@@ -205,7 +242,10 @@ export function createBoneWorkbench({ icon, fullscreen }) {
     const bone = instance.setBone(boneForMode[nextMode]);
     if (nextMode === 'fracture') {
       instance.setFracture(fracture);
-      for (const layer of initialLayers) instance.setLayer(layer, shownLayers.has(layer));
+      for (const layer of initialLayers) {
+        instance.setLayer(layer, shownLayers.has(layer));
+        instance.setLayerOpacity(layer, layerOpacity[layer]);
+      }
     } else {
       for (const layer of initialLayers) instance.setLayer(layer, true);
       instance.setDisease(disease);
@@ -281,6 +321,7 @@ export function createBoneWorkbench({ icon, fullscreen }) {
     if (visibleMode === 'fracture') {
       fracture = 'closed';
       shownLayers.clear();
+      Object.assign(layerOpacity, fractureLayerOpacity);
       for (const layer of initialLayers) shownLayers.add(layer);
     } else {
       disease = 'osteoporosis';

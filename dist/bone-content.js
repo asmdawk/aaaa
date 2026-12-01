@@ -20,6 +20,8 @@ export const fractureLayers = {
   marrow: 'Szpik kostny',
 };
 
+export const fractureLayerOpacity = Object.freeze({ bone: 1, skin: 0.22, muscles: 0.20, marrow: 1 });
+
 export const fractures = {
   title: 'Złamania kości',
   summary: 'Porównaj dwa rodzaje złamań i sprawdź, jak wyglądają kość oraz otaczające ją tkanki.',

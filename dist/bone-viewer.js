@@ -2,13 +2,14 @@ import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/controls/OrbitControls.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/libs/meshopt_decoder.module.js';
+import { fractureLayerOpacity } from './bone-content.js';
 import { bindFractureCover, deformFractureCovers, fractureBone, makeSkin, normalizeBone, shaftProfile } from './bone-fracture.js';
 import { createDiseaseEffects, deformDiseaseGeometry, diseaseMaterialStyle, orientBoneSection } from './bone-effects.js';
 
 const ASSETS = new URL('./assets/anatomy/', import.meta.url);
 const DISEASES = new Set(['osteoporosis', 'osteomyelitis', 'osteomalacia', 'paget']);
 const STAGES = new Set(['healthy', 'early', 'advanced']);
-const LAYERS = ['bone', 'muscles', 'skin', 'marrow'];
+const LAYERS = Object.keys(fractureLayerOpacity);
 const BONE_PATTERN = /^(femur|humerus|tibia|fibula|radius|ulna)-(right|left)$/;
 const VIEWS = {
   front: [0, 0.015, 1],
@@ -123,9 +124,7 @@ function tagMesh(geometry, display, layer, renderOrder = 0) {
 
 function fractureMuscles(normMatrix, region, side, type, profile, source, covers) {
   const tissue = group('muscles');
-  const display = material('muscles', {
-    side: THREE.DoubleSide, transparent: true, opacity: 0.20, depthWrite: false,
-  });
+  const display = material('muscles', { side: THREE.DoubleSide });
   display.forceSinglePass = true;
   const prior = display.onBeforeCompile;
   const isOpen = type === 'open';
@@ -170,20 +169,19 @@ function addFractureSurface(root, normalized, region, side, type, muscleAssets) 
   const { geometry, matrix } = normalized;
   const profile = shaftProfile(geometry, region.cut);
   const covers = [];
-  const { surface, edge } = makeSkin(geometry, type, region.cut, region.width, region.depth);
-  const skin = tagMesh(surface, material('skin', { transparent: true, opacity: type === 'open' ? 0.24 : 0.19, depthWrite: false }), 'skin', 19);
+  const muscles = fractureMuscles(matrix, region, side, type, profile, muscleAssets, covers);
+  const { surface, edge } = makeSkin(geometry, type, region.cut, region.width, region.depth, covers);
+  const skin = tagMesh(surface, material('skin'), 'skin', 19);
   covers.push(bindFractureCover(skin, region.cut));
   root.add(skin);
   if (edge.length > 5) {
     const edgeCurve = new THREE.CatmullRomCurve3(edge, true);
     const border = new THREE.TubeGeometry(edgeCurve, 48, 0.0075, 6, true);
-    const skinEdge = tagMesh(border, material('skin', {
-      color: 0xc58980, transparent: true, opacity: 0.75,
-    }), 'skin', 22);
+    const skinEdge = tagMesh(border, material('skin', { color: 0xc58980 }), 'skin', 22);
     covers.push(bindFractureCover(skinEdge, region.cut));
     root.add(skinEdge);
   }
-  root.add(fractureMuscles(matrix, region, side, type, profile, muscleAssets, covers));
+  root.add(muscles);
 
   const shell = material('bone', { side: THREE.DoubleSide });
   const cortex = material('cortex', { side: THREE.DoubleSide });
@@ -249,7 +247,9 @@ export class BoneConditionViewer {
     this.fracture = 'closed';
     this.disease = 'osteoporosis';
     this.stage = 'early';
-    this.layers = Object.fromEntries(LAYERS.map((layer) => [layer, true]));
+    const enabled = Object.fromEntries(LAYERS.map((layer) => [layer, true]));
+    this.layerVisibility = { fracture: enabled, disease: { ...enabled } };
+    this.fractureOpacity = { ...fractureLayerOpacity };
     this.view = 'three-quarter';
     this.motion = false;
     this.angleProgress = 1;
@@ -388,14 +388,32 @@ export class BoneConditionViewer {
 
   setLayer(layer, active) {
     if (!LAYERS.includes(layer)) return;
-    this.layers[layer] = Boolean(active);
+    this.layerVisibility[this.mode][layer] = Boolean(active);
     this.applyLayers();
   }
 
+  setLayerOpacity(layer, opacity) {
+    if (!LAYERS.includes(layer) || !Number.isFinite(opacity)) return;
+    this.fractureOpacity[layer] = THREE.MathUtils.clamp(opacity, 0, 1);
+    if (this.mode === 'fracture') this.applyLayers();
+  }
+
   applyLayers() {
+    const fractured = this.mode === 'fracture';
     this.model?.traverse((object) => {
       const { layer } = object.userData;
-      if (layer) object.visible = this.layers[layer];
+      if (!layer) return;
+      const opacity = fractured ? this.fractureOpacity[layer] : 1;
+      object.visible = this.layerVisibility[this.mode][layer] && opacity > 0;
+      if (!fractured) return;
+      const transparent = opacity < 1;
+      const { material } = object;
+      material.opacity = opacity;
+      material.depthWrite = !transparent;
+      if (material.transparent !== transparent) {
+        material.transparent = transparent;
+        material.needsUpdate = true;
+      }
     });
     this.dirty = true;
   }

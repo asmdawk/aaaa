@@ -93,25 +93,46 @@
 .bone-stage-options { display: grid; }
 .bone-stage-options button { text-align: left; }
 .bone-layer-settings { padding-bottom: 12px; }
+.bone-layer-title { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; }
+.bone-layer-title span { margin-right: 7px; color: #bfb0bb; font-size: .73rem; }
 .bone-layer-list { display: grid; gap: 5px; }
-.bone-layer-list button {
+.bone-layer-row {
   --layer-tint: #d7ccc3;
+  padding: 2px 7px 4px;
+  border: 1px solid #5d5763;
+  border-radius: 6px;
+  background: #2c2731;
+}
+.bone-layer-row.is-hidden-layer { border-color: #473b47; background: #221e26; }
+.bone-layer-heading { display: flex; align-items: center; gap: 5px; }
+.bone-layer-list button {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 7px;
-  width: 100%;
-  min-height: 37px;
-  padding: 5px 7px;
-  border: 1px solid #473b47;
-  border-radius: 6px;
+  gap: 5px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 4px;
   text-align: left;
-  background: #221e26;
+  background: transparent;
   color: #cec1cc;
   font-size: .78rem;
   font-weight: 800;
 }
-.bone-layer-list button[aria-pressed="true"] { border-color: #5d5763; background: #2c2731; color: #f4e9f1; }
-.bone-layer-list button:hover { border-color: #8a7485; }
+.bone-layer-list button[aria-pressed="true"] { color: #f4e9f1; }
+.bone-layer-list button:hover { background: #3a3742; }
+.bone-opacity-value { min-width: 4ch; color: #b4e1dc; text-align: right; }
+.bone-layer-row input[type="range"] { display: block; margin: 0; height: 20px; }
+.bone-layer-row input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #93c9c3 var(--range-progress, 100%), #514a58 var(--range-progress, 100%));
+}
+.bone-layer-row input[type="range"]::-moz-range-track {
+  background: linear-gradient(90deg, #93c9c3 var(--range-progress, 100%), #514a58 var(--range-progress, 100%));
+}
+.bone-layer-row input[type="range"]::-webkit-slider-thumb { background: #98cbc7; border-color: #daefec; }
+.bone-layer-row input[type="range"]::-moz-range-thumb { background: #98cbc7; border-color: #daefec; }
 .bone-layer-list button i, .bone-description dt i {
   width: 8px;
   height: 8px;

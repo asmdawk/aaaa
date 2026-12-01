@@ -21,7 +21,7 @@ W systemie Windows możesz użyć `py` zamiast `python3`. Otwórz [http://localh
 - Włącz „Etykiety struktur”, aby zobaczyć nazwy widocznych struktur ze strzałkami. Kliknij etykietę lub model, aby przeczytać opis, przybliżyć strukturę albo wyświetlić ją osobno.
 - Wybierz staw i stronę ciała. Zmień kąt suwakiem albo kliknij „Pokaż ruch”. Narzędzie z ikoną dłoni pozwala przeciągać znaczniki stawów na modelu.
 
-- W dziale „Złamania kości” wybierz kość i rodzaj złamania. Przełączaj widoczność kości, szpiku, mięśni i skóry. Przycisk „Pokaż ruch odłamów” uruchamia demonstrację przemieszczenia.
+- W dziale „Złamania kości” wybierz kość i rodzaj złamania. Każda warstwa ma ikonę widoczności i własny suwak krycia od 0 do 100%. Przycisk „Pokaż ruch odłamów” uruchamia demonstrację przemieszczenia.
 - W dziale „Choroby kości” wybierz chorobę i etap w modelu. Obracaj pełną zdrową kość i przekrój kości, aby porównać powierzchnię i wnętrze.
 
 Animacje ruchu, przekroje i zmiany chorobowe są ilustracjami edukacyjnymi. Etapy w atlasie przedstawiają przykładowe nasilenie zmian.
