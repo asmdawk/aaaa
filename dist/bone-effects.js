@@ -372,6 +372,8 @@ export function deformDiseaseGeometry(geometry, disease, stage, boneId, planeZ =
     positions.setZ(i, planeZ + (positions.getZ(i) - planeZ) * widen);
   }
   positions.needsUpdate = true;
+  // Area-weighted sums must not be rounded into the atlas's packed Int8 normals.
+  altered.deleteAttribute('normal');
   altered.computeVertexNormals();
   altered.computeBoundingBox();
   altered.computeBoundingSphere();

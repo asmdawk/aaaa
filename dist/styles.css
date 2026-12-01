@@ -162,6 +162,8 @@ input[type="range"]::-moz-range-thumb { width:11px; height:11px; background: #f2
 .statusbar > div { display:flex; gap:6px; align-items:center; font-size:.75rem; }
 .statusbar > div [data-icon] { width:15px; height:15px; color:#c095a6; }
 .statusbar button { flex: none; }
+.atlas-credit { margin-top: 5px; padding-top: 10px; border-top: 1px solid var(--edge); color: var(--muted); font-size: .79rem; }
+.atlas-credit strong { color: var(--text); white-space: nowrap; }
 dialog { width:min(500px, calc(100% - 30px)); padding: 18px 20px 22px; border:1px solid #62495a; background:#231b24; color:var(--text); border-radius:13px; box-shadow:0 15px 100px #0008; }
 dialog::backdrop { background:#0f0a10b9; backdrop-filter:blur(3px); }
 .dialog-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid #4a3744; }
