@@ -7,7 +7,7 @@ import { AnatomyLabels } from './anatomy-labels.js';
 
 const ASSET_ROOT = new URL('./assets/anatomy/', import.meta.url);
 const TAU = Math.PI * 2;
-const LAYERS = ['muscles', 'bones', 'organs', 'skin', 'nerves', 'vessels'];
+const LAYERS = ['muscles', 'bones', 'organs', 'nerves', 'vessels'];
 const JOINTS = {
   neck: [-35, 45],
   shoulder: [-35, 150],
@@ -26,7 +26,7 @@ const VIEWS = {
 };
 const TISSUE_COLORS = {
   muscle: '#b86b63', tendon: '#d6c3af', bone: '#e9decc', tooth: '#f1e6d4',
-  cartilage: '#c6d5d9', skin: '#ce9c80', artery: '#bb393d', vein: '#536a9d',
+  cartilage: '#c6d5d9', artery: '#bb393d', vein: '#536a9d',
   nerve: '#dfbc65', heart: '#ad5049', airway: '#d4c5c7', lung: '#d2989a',
   brain: '#d8aaa5', gut: '#c9877a', liver: '#9b5758', organ: '#bd827a',
   gland: '#d0a269', kidney: '#ad6661', eye: '#eee7de',
@@ -34,7 +34,6 @@ const TISSUE_COLORS = {
 
 function layerFor(structure) {
   const { system, tissue } = structure;
-  if (system === 'integumentary') return 'skin';
   if (system === 'skeletal') return 'bones';
   if (system === 'muscular') return 'muscles';
   if (tissue === 'nerve') return 'nerves';
@@ -225,7 +224,12 @@ export class AnatomyViewer {
   async load() {
     const response = await fetch(new URL('manifest.json', ASSET_ROOT));
     if (!response.ok) throw new Error('Plik modelu anatomicznego jest niedostępny.');
-    const manifest = await response.json();
+    const sourceManifest = await response.json();
+    const manifest = {
+      ...sourceManifest,
+      systems: sourceManifest.systems.filter(({ id }) => id !== 'integumentary'),
+      structures: sourceManifest.structures.filter(({ system }) => system !== 'integumentary'),
+    };
     this.manifest = manifest;
     if (manifest.bounds) {
       this.bounds.min.fromArray(manifest.bounds.min);
@@ -462,7 +466,6 @@ export class AnatomyViewer {
       material.wireframe = this.wireframe;
       material.emissive.setHex(selected ? 0x204ed5 : 0x000000);
       material.emissiveIntensity = selected ? 0.64 : 0;
-      mesh.renderOrder = layer === 'skin' ? 20 : 0;
     }
     this.labels?.invalidate();
     this.dirty = true;

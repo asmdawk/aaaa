@@ -19,7 +19,6 @@ const shapes = {
   organ: '<path d="M20.8 8.5c0 4.5-5.3 8.6-8.8 11-3.5-2.4-8.8-6.5-8.8-11A4.5 4.5 0 0 1 12 7.2a4.5 4.5 0 0 1 8.8 1.3Z"/><path d="M7 12h3l1-2 2 4 1-2h3"/>',
   vessel: '<path d="M12 3v18m0-7 6-5V4m-6 13-6-4V7m12 2 3 2M6 13l-3 2"/>',
   nerve: '<path d="m13 3-4 7h5l-3 11 8-12h-6l3-6m-9 8-3 3m2 3-2 4"/>',
-  skin: '<path d="M4 11c0-2 3-5 8-5s8 2 8 5-2 5-3 5-2-1-3-1-2 3-4 3-2-2-3-3-3-2-3-4Z"/><path d="M7 11c2-2 6-3 10-1"/>',
   eye: '<path d="M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.1"/>',
   eyeOff: '<path d="m4 4 16 16M10 6.7l2-.2c6 0 9.5 5.5 9.5 5.5a15 15 0 0 1-3 3.2M6.2 8.4C3.8 10 2.5 12 2.5 12s3.5 5.5 9.5 5.5c1.4 0 2.7-.3 3.9-.8"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 10.7v5.5m0-8.3h.01"/>',
@@ -56,7 +55,6 @@ const layers = [
   { id: 'organs', name: 'Narządy', color: '#d292ac', icon: 'organ' },
   { id: 'vessels', name: 'Naczynia', color: '#e18f92', icon: 'vessel' },
   { id: 'nerves', name: 'Nerwy', color: '#e2bd73', icon: 'nerve' },
-  { id: 'skin', name: 'Skóra', color: '#d8a48b', icon: 'skin' },
 ];
 
 const joints = {
@@ -76,7 +74,6 @@ const viewNames = {
 const layerById = Object.fromEntries(layers.map((layer) => [layer.id, layer]));
 const visible = new Set(['muscles']);
 const opacities = new Map();
-let skinOpacitySetByUser = false;
 const layerList = $('#layers');
 const opacity = $('#opacity');
 const angle = $('#angle');
@@ -135,7 +132,6 @@ for (const layer of layers) {
     visible.clear();
     visible.add(layer.id);
     activeLayer = layer.id;
-    if (layer.id === 'skin' && !skinOpacitySetByUser) setOpacity('skin', 100);
     updateLayerVisibility();
   });
   row.querySelector('.layer-eye').addEventListener('click', () => {
@@ -145,9 +141,6 @@ for (const layer of layers) {
     } else {
       visible.add(layer.id);
       activeLayer = layer.id;
-    }
-    if (!skinOpacitySetByUser && visible.has('skin')) {
-      setOpacity('skin', visible.size > 1 ? 24 : 100);
     }
     viewer?.setLayer(layer.id, visible.has(layer.id));
     renderLayers();
@@ -317,7 +310,7 @@ const dialogs = {
     <li>Wybierz staw i stronę ciała, a następnie zmień kąt. Narzędzie z ikoną dłoni pokazuje znaczniki stawów, które można przeciągać.</li>
     <li>W dziale „Złamania kości” wybierz kość i rodzaj złamania. Użyj ikon oka i suwaków krycia, by porównać warstwy tkanek. W dziale „Choroby kości” porównaj zdrową kość z przekrojem dla wybranego etapu.</li>
   </ul>`],
-  sources: ['O modelu', `<p>Atlas zawiera 250 struktur opartych na Z-Anatomy i BodyParts3D. Geometrię do wyświetlania w przeglądarce przygotował zespół Astronaut Health Intelligence Platform. Anatomical dodaje polskie opisy, materiały i animacje stawów.</p>
+  sources: ['O modelu', `<p>Atlas zawiera 249 struktur opartych na Z-Anatomy i BodyParts3D. Geometrię do wyświetlania w przeglądarce przygotował zespół Astronaut Health Intelligence Platform. Anatomical dodaje polskie opisy, materiały i animacje stawów.</p>
     <p>Osie ruchu stawów wyznaczono na podstawie geometrii kości. Odkształcenia tkanek miękkich są przybliżone i służą do nauki anatomii.</p>
     <p><a href="./assets/anatomy/LICENSE.md" target="_blank" rel="noopener">Autorzy i licencje modelu</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>`],
   boneSources: ['O modelach kości', `<p>Modele wykorzystują geometrię kości z atlasu Z-Anatomy. Przekroje, odłamy i warstwy otaczających tkanek przygotowano jako ilustracje edukacyjne.</p>
@@ -339,20 +332,18 @@ $('#bone-sources').addEventListener('click', () => openDialog('boneSources'));
 $('#close-dialog').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 $('#download').addEventListener('click', () => {
-  window.location.href = 'https://raw.githubusercontent.com/asmdawk/aaaa/anatomical-download/Anatomical.zip?v=fracture-opacity';
+  window.location.href = 'https://raw.githubusercontent.com/asmdawk/aaaa/anatomical-download/Anatomical.zip?v=anatomy-layers';
 });
 $('#reset-layers').addEventListener('click', () => {
   visible.clear();
   visible.add('muscles');
   activeLayer = 'muscles';
   opacities.clear();
-  skinOpacitySetByUser = false;
   for (const layer of layers) viewer?.setLayerOpacity(layer.id, 1);
   viewer?.clearSelection();
   updateLayerVisibility();
 });
 opacity.addEventListener('input', () => {
-  if (activeLayer === 'skin') skinOpacitySetByUser = true;
   setOpacity(activeLayer, Number(opacity.value));
   $('#opacity-value').textContent = opacity.value + '%';
   markRange(opacity);

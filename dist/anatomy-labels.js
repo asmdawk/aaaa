@@ -8,9 +8,9 @@ const OCCLUSION_INTERVAL = 130;
 const PROBE_LIMIT = 68;
 const LAYER_COLORS = {
   muscles: '#f3a294', bones: '#e8cfaa', organs: '#e5adca',
-  vessels: '#ee9ca8', nerves: '#e7c984', skin: '#e5ac94',
+  vessels: '#ee9ca8', nerves: '#e7c984',
 };
-const LANDMARK = /^(facial-muscles|sternocleidomastoid|deltoid|pectoralis-major|biceps-brachii|triceps-brachii|rectus-abdominis|latissimus-dorsi|quadriceps-femoris|gluteus-maximus|gastrocnemius|calcaneal-tendon|skull|mandible|sternum|humerus|radius|ulna|femur|patella|tibia|sacrum|ribs|brain|lung|liver|heart|stomach|skin)(-|$)/;
+const LANDMARK = /^(facial-muscles|sternocleidomastoid|deltoid|pectoralis-major|biceps-brachii|triceps-brachii|rectus-abdominis|latissimus-dorsi|quadriceps-femoris|gluteus-maximus|gastrocnemius|calcaneal-tendon|skull|mandible|sternum|humerus|radius|ulna|femur|patella|tibia|sacrum|ribs|brain|lung|liver|heart|stomach)(-|$)/;
 const PROBE_OFFSETS = [
   [0, 0], [0.23, -0.18], [-0.23, 0.18], [0, -0.31], [0, 0.31],
   [-0.27, -0.18], [0.27, 0.18],

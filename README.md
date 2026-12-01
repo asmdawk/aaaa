@@ -2,7 +2,7 @@
 
 Projekt i wykonanie atlasu · © Akbar Khamidov 7B
 
-Interaktywny atlas 3D ciała człowieka w języku polskim. Zawiera 250 struktur w sześciu warstwach anatomicznych. Możesz łączyć warstwy, włączać etykiety ze strzałkami, czytać opisy struktur i poruszać stawami po obu stronach ciała. Osobne działy pozwalają porównać złamania oraz zbadać zmiany w przekroju kości.
+Interaktywny atlas 3D ciała człowieka w języku polskim. Zawiera 249 struktur w pięciu warstwach anatomicznych. Możesz łączyć warstwy, włączać etykiety ze strzałkami, czytać opisy struktur i poruszać stawami po obu stronach ciała. Osobne działy pozwalają porównać złamania oraz zbadać zmiany w przekroju kości.
 
 ## Uruchomienie
 
