@@ -536,10 +536,13 @@ export class AnatomyViewer {
     }
     if (closest) return closest;
     const part = this.pick(event);
-    if (!part?.side) return null;
-    const id = part.id;
-    const side = part.side;
-    if (/head|occipital|temporalis|scalene|sternocleidomastoid/.test(id)) return { joint: 'neck', side };
+    if (!part) return null;
+    const { id, side, tissue } = part;
+    const cranial = /skull|mandible|teeth|nasal-cartilage|head|occipital|temporalis|scalene|sternocleidomastoid/;
+    if (tissue === 'brain' || tissue === 'eye' || cranial.test(id)) {
+      return { joint: 'neck', side: side ?? this.activeSide };
+    }
+    if (!side) return null;
     if (/hand|carpal|palmar/.test(id)) return { joint: 'wrist', side };
     if (/deltoid|clavicle|rotator-cuff|supraspinatus|infraspinatus/.test(id)) return { joint: 'shoulder', side };
     if (/humerus|forearm|ulna|radius|biceps-brachii|brachialis|triceps-brachii/.test(id)) return { joint: 'elbow', side };

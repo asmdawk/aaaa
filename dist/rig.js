@@ -216,7 +216,7 @@ function bindingFor(part, side) {
   if (layer === 'skin' || layer === 'integumentary') return soft(universalWeights);
   if (/upper-limb/.test(id)) return soft(allArm);
   if (/lower-limb/.test(id)) return soft(allLeg);
-  if (/brain|cerebr|eye-|pineal|pituitary|salivary|tongue/.test(id)) return rigid(neck);
+  if (part.tissue === 'brain' || /brain|cerebr|eye-|pineal|pituitary|salivary|tongue/.test(id)) return rigid(neck);
 
   if (layer !== 'muscles' && layer !== 'muscular') {
     if (/head-and-neck|cranial-nerv|spinal-cord|spinal-nerve-root|sympathetic-trunk|thorax|trachea|pharynx|larynx|thyroid|esophagus/.test(id)) {
